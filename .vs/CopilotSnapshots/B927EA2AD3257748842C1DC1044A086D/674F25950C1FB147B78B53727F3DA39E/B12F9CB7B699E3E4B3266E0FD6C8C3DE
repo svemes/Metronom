@@ -1,0 +1,107 @@
+﻿# Metronom App
+
+Eine Android Metronom-App entwickelt mit .NET MAUI Blazor Hybrid.
+
+## Features
+
+✅ **Tempo-Einstellung (40-240 BPM)**
+- Slider für schnelle Anpassung
+- Zahlenfeld für direkte Eingabe
+- Tap-Tempo Funktion
+
+✅ **Audio**
+- Unterschiedliche Sounds für ersten Beat (Akzent) und normale Beats
+- Programmiert generierte Beep-Sounds (1200 Hz Akzent, 800 Hz Normal)
+- Sound-Overlap Prevention
+
+✅ **Visuelles Feedback**
+- Großer Beat-Indikator
+- Farbliche Hervorhebung des Akzent-Beats
+- Beat-Nummer Anzeige
+
+✅ **Taktart**
+- Standard: 4/4 Takt
+- Erweiterbar für andere Taktarten
+
+## Tech Stack
+
+- **.NET MAUI** - Cross-platform Framework
+- **Blazor** - UI Components
+- **C#** - Programmiersprache
+- **Plugin.Maui.Audio** - Audio-Wiedergabe
+- **Android 16 (API 36)** - Zielplattform
+
+## Architektur
+
+### Services
+- `IAudioService` - Interface für austauschbare Audio-Implementierungen
+- `AudioService` - Aktuelle Implementierung mit Plugin.Maui.Audio
+- `MetronomeService` - Metronom-Logik und Timing
+- `AudioGenerator` - Generiert Beep-Sounds programmatisch
+
+### Models
+- `MetronomeSettings` - Einstellungen (BPM, Taktart)
+
+### Components
+- `Metronome.razor` - Haupt-UI Komponente
+
+## Installation & Build
+
+### Voraussetzungen
+- .NET 10 SDK
+- Android SDK mit API Level 36
+- Visual Studio 2022 oder Visual Studio Code
+
+### Build
+```bash
+dotnet build
+```
+
+### Deploy auf Android
+```bash
+dotnet build -t:Run -f net10.0-android
+```
+
+## Entwicklung
+
+### Audio-Framework austauschen
+Dank `IAudioService` Interface kann die Audio-Implementierung einfach ausgetauscht werden:
+
+1. Neue Klasse erstellen die `IAudioService` implementiert
+2. In `MauiProgram.cs` registrieren:
+   ```csharp
+   builder.Services.AddSingleton<IAudioService, NeueAudioImplementierung>();
+   ```
+
+Mögliche Alternativen:
+- Native Android SoundPool (niedrige Latenz)
+- Native MediaPlayer
+- NAudio (falls kompatibel)
+
+### Sound-Overlap Problem
+Der aktuelle `AudioService` stoppt den vorherigen Sound bevor ein neuer abgespielt wird:
+```csharp
+_currentPlayer?.Stop();
+_currentPlayer?.Dispose();
+```
+
+Bei sehr schnellen Tempi (>200 BPM) könnte das zu abgehacktem Sound führen. Alternative: Sound-Pool mit mehreren Playern.
+
+## Testing
+
+- Getestet für: Android 16 auf Pixel 9a
+- Empfohlener Tempo-Bereich: 40-240 BPM
+
+## Bekannte Einschränkungen
+
+- Aktuell nur 4/4 Takt (weitere Taktarten geplant)
+- Nur Beep-Sounds (Drum Samples optional geplant)
+- Keine Unterteilungen (8tel, 16tel) implementiert
+
+## Zukünftige Features
+
+- [ ] Verschiedene Taktarten (3/4, 6/8, etc.)
+- [ ] Drum Samples statt Beeps
+- [ ] Unterteilungen (8tel, 16tel)
+- [ ] Preset-Speicherung
+- [ ] Background-Service für Screen-Off Betrieb

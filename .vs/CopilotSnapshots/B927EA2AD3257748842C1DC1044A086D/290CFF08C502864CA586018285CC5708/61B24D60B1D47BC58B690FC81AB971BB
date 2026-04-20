@@ -1,0 +1,24 @@
+﻿namespace MetronomApp.Services;
+
+public interface IAudioService
+{
+    /// <summary>
+    /// Play accent sound (first beat of bar)
+    /// </summary>
+    Task PlayAccentAsync();
+    
+    /// <summary>
+    /// Play normal beat sound
+    /// </summary>
+    Task PlayNormalAsync();
+    
+    /// <summary>
+    /// Initialize audio resources
+    /// </summary>
+    Task InitializeAsync();
+    
+    /// <summary>
+    /// Clean up audio resources
+    /// </summary>
+    void Dispose();
+}

@@ -1,0 +1,66 @@
+﻿using MetronomApp.Models;
+using Plugin.Maui.Audio;
+
+namespace MetronomApp.Services;
+
+/// <summary>
+/// Fallback audio service using Plugin.Maui.Audio (not used when SoundPool is available)
+/// </summary>
+public class AudioService : IAudioService
+{
+    private readonly IAudioManager _audioManager;
+    private Stream? _accentStream;
+    private Stream? _normalStream;
+    private IAudioPlayer? _currentPlayer;
+
+    public AudioService(IAudioManager audioManager)
+    {
+        _audioManager = audioManager;
+    }
+
+    public Task InitializeAsync(SoundSetType soundSet = SoundSetType.Beeps)
+    {
+        var accentBeep = soundSet == SoundSetType.Drums
+            ? AudioGenerator.GenerateKick()
+            : AudioGenerator.GenerateBeep(1200, 50, 0.4);
+        var normalBeep = soundSet == SoundSetType.Drums
+            ? AudioGenerator.GenerateHiHat()
+            : AudioGenerator.GenerateBeep(800, 50, 0.3);
+
+        _accentStream = new MemoryStream(accentBeep);
+        _normalStream = new MemoryStream(normalBeep);
+
+        return Task.CompletedTask;
+    }
+
+    public Task SetSoundSetAsync(SoundSetType soundSet) => InitializeAsync(soundSet);
+
+    public async Task PlayAccentAsync()
+    {
+        if (_accentStream == null) return;
+        _currentPlayer?.Stop();
+        _currentPlayer?.Dispose();
+        _accentStream.Position = 0;
+        _currentPlayer = _audioManager.CreatePlayer(_accentStream);
+        _currentPlayer.Play();
+        await Task.CompletedTask;
+    }
+
+    public async Task PlayNormalAsync()
+    {
+        if (_normalStream == null) return;
+        _currentPlayer?.Stop();
+        _currentPlayer?.Dispose();
+        _normalStream.Position = 0;
+        _currentPlayer = _audioManager.CreatePlayer(_normalStream);
+        _currentPlayer.Play();
+        await Task.CompletedTask;
+    }
+
+    public void Dispose()
+    {
+        _currentPlayer?.Dispose();
+        _accentStream?.Dispose();
+        _normalStream?.Dispose();
+    }
+}

@@ -1,0 +1,54 @@
+﻿namespace MetronomApp.Services;
+
+/// <summary>
+/// Helper to generate simple beep sounds as WAV files
+/// </summary>
+public static class AudioGenerator
+{
+    public static byte[] GenerateBeep(int frequency, int durationMs, double volume = 0.3)
+    {
+        const int sampleRate = 44100;
+        int samples = (int)(sampleRate * (durationMs / 1000.0));
+        
+        using var ms = new MemoryStream();
+        using var writer = new BinaryWriter(ms);
+        
+        // WAV Header
+        writer.Write(new[] { 'R', 'I', 'F', 'F' });
+        writer.Write(36 + samples * 2); // File size - 8
+        writer.Write(new[] { 'W', 'A', 'V', 'E' });
+        
+        // fmt chunk
+        writer.Write(new[] { 'f', 'm', 't', ' ' });
+        writer.Write(16); // Chunk size
+        writer.Write((short)1); // Audio format (PCM)
+        writer.Write((short)1); // Channels (mono)
+        writer.Write(sampleRate);
+        writer.Write(sampleRate * 2); // Byte rate
+        writer.Write((short)2); // Block align
+        writer.Write((short)16); // Bits per sample
+        
+        // data chunk
+        writer.Write(new[] { 'd', 'a', 't', 'a' });
+        writer.Write(samples * 2);
+        
+        // Generate sine wave
+        for (int i = 0; i < samples; i++)
+        {
+            double t = i / (double)sampleRate;
+            double value = Math.Sin(2 * Math.PI * frequency * t);
+            
+            // Apply envelope to avoid clicks
+            double envelope = 1.0;
+            if (i < sampleRate * 0.005) // 5ms fade in
+                envelope = i / (sampleRate * 0.005);
+            else if (i > samples - sampleRate * 0.005) // 5ms fade out
+                envelope = (samples - i) / (sampleRate * 0.005);
+            
+            short sample = (short)(value * envelope * volume * short.MaxValue);
+            writer.Write(sample);
+        }
+        
+        return ms.ToArray();
+    }
+}

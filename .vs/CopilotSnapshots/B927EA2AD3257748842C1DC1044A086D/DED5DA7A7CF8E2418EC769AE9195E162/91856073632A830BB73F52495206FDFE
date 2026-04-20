@@ -1,0 +1,79 @@
+﻿using Android.Media;
+using Microsoft.Maui.Storage;
+
+namespace MetronomApp.Services;
+
+/// <summary>
+/// High-performance audio service using Android SoundPool.
+/// Optimized for fast, repeated sound playback without distortion.
+/// </summary>
+public class SoundPoolAudioService : IAudioService
+{
+    private SoundPool? _soundPool;
+    private int _accentSoundId;
+    private int _normalSoundId;
+    private bool _isInitialized;
+    
+    public async Task InitializeAsync()
+    {
+        if (_isInitialized) return;
+
+        // Create SoundPool
+        var audioAttributes = new AudioAttributes.Builder()
+            .SetUsage(AudioUsageKind.Media)
+            .SetContentType(AudioContentType.Music)
+            .Build();
+
+        _soundPool = new SoundPool.Builder()
+            .SetMaxStreams(2) // Max 2 simultaneous sounds
+            .SetAudioAttributes(audioAttributes)
+            .Build();
+
+        // Generate beep sounds
+        var accentBeep = AudioGenerator.GenerateBeep(1200, 50, 0.4);
+        var normalBeep = AudioGenerator.GenerateBeep(800, 50, 0.3);
+
+        // Save to temp files
+        var accentPath = Path.Combine(FileSystem.CacheDirectory, "accent.wav");
+        var normalPath = Path.Combine(FileSystem.CacheDirectory, "normal.wav");
+
+        await File.WriteAllBytesAsync(accentPath, accentBeep);
+        await File.WriteAllBytesAsync(normalPath, normalBeep);
+
+        // Load into SoundPool
+        _accentSoundId = _soundPool.Load(accentPath, 1);
+        _normalSoundId = _soundPool.Load(normalPath, 1);
+
+        _isInitialized = true;
+
+        // Small delay to ensure sounds are loaded
+        await Task.Delay(100);
+    }
+
+    public Task PlayAccentAsync()
+    {
+        if (_soundPool != null && _isInitialized)
+        {
+            // Play with max volume (1.0), normal priority (1), no loop (0), normal rate (1.0f)
+            _soundPool.Play(_accentSoundId, 1.0f, 1.0f, 1, 0, 1.0f);
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task PlayNormalAsync()
+    {
+        if (_soundPool != null && _isInitialized)
+        {
+            _soundPool.Play(_normalSoundId, 1.0f, 1.0f, 1, 0, 1.0f);
+        }
+        return Task.CompletedTask;
+    }
+
+    public void Dispose()
+    {
+        _soundPool?.Release();
+        _soundPool?.Dispose();
+        _soundPool = null;
+        _isInitialized = false;
+    }
+}

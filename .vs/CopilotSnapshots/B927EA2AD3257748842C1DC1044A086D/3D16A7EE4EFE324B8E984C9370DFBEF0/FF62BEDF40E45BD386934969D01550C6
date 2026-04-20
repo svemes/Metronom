@@ -1,0 +1,98 @@
+﻿# Metronom App
+
+## Projekt-Übersicht
+Eine Android-Metronom-App, entwickelt mit C# und .NET MAUI Blazor Hybrid.
+Getestet auf Google Pixel 9a (Emulator & physisches Gerät).
+
+## Technischer Stack
+- **Framework**: .NET 10 MAUI Blazor Hybrid
+- **Sprache**: C#
+- **UI**: Blazor Razor Components + CSS Custom Properties
+- **Zielplattform**: Android 16 (API Level 36) – kein Legacy-Support
+- **Audio**: Android SoundPool (nativ) über `SoundPoolAudioService`
+- **Sounds**: Programmatisch generierte WAV-Dateien (`AudioGenerator`)
+- **Persistence**: `Microsoft.Maui.Storage.Preferences`
+
+## Implementierte Features
+
+### Tempo-Steuerung
+- **BPM-Bereich**: 40–180 BPM
+- **Drei Eingabemethoden**:
+  - Slider für schnelle Anpassung
+  - Zahlenfeld für direkte Eingabe
+  - Tap-Tempo (Durchschnitt der letzten Intervalle, 2s Timeout)
+- **±5 BPM Buttons** für feines Nachjustieren
+- **Tempo änderbar während Wiedergabe** (Thread-sicher via `Timer.Change()`)
+
+### Taktarten
+- 7 wählbare Taktarten: 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 12/8
+- Standard: 4/4
+- Umschaltung nur bei gestopptem Metronom
+
+### Sound-Sets
+- **Beeps**: Akzent 1200 Hz / Normal 800 Hz (synthetisch generiert)
+- **Drums**: Kick (Sinus-Sweep 100→40 Hz + Click-Transient) / Hi-Hat (gefiltertes Noise)
+- Umschaltung nur bei gestopptem Metronom
+
+### Audio-Architektur
+- `IAudioService` Interface für austauschbare Implementierungen
+- `SoundPoolAudioService` – Android SoundPool, vorgeladene WAV-Dateien, niedrige Latenz
+- `AudioGenerator` – programmatische WAV-Generierung (Beeps, Kick, Hi-Hat)
+
+### UI & Layout
+- Schlanke Single-Page UI ohne Navigation/Sidebar/Titelleiste
+- **Portrait**: Vertikales Stacked-Layout
+- **Landscape**: Zwei-Spalten-Layout (links: Tempo, rechts: Einstellungen + Start/Stop)
+- Responsive via CSS `@media (min-aspect-ratio: 1/1)`
+- Safe-Area Padding für Status-/Kameraleiste (`padding-top: 3.5rem`)
+
+### Theming
+- Automatisches Dark/Light Mode via `@media (prefers-color-scheme: dark)`
+- CSS Custom Properties für alle Farben
+- Dark: Dunkelblau/Lila (#1a1a2e, #7c4dff)
+- Light: Weiß/Lila (#ffffff, #512BD4)
+
+### Persistence
+- BPM, Taktart und Sound-Set werden via `Preferences` gespeichert
+- BPM-Speicherung mit 500ms Debounce (verhindert Crashes bei schneller Slider-Bedienung)
+- Einstellungen überleben App-Neustart
+
+### Performance & Stabilität
+- Thread-Sicherheit: `lock(_lock)` Pattern im `MetronomeService`
+- UI-Update-Throttling: max 20 FPS (50ms) – verhindert Ruckeln bei App-Rückkehr
+- Try-Catch um Audio-Playback im Beat-Callback
+- Background-Wiedergabe funktioniert
+
+## Projektstruktur
+```
+MetronomApp/
+├── MetronomApp.csproj
+├── MauiProgram.cs              # Service-Registrierung (DI)
+├── nuget.config                # NuGet-Quelle (nur nuget.org)
+├── wwwroot/
+│   ├── index.html              # Viewport, Safe-Area, Blazor-Bootstrap
+│   └── app.css                 # CSS Custom Properties (Dark/Light Theme)
+├── Components/
+│   ├── Pages/
+│   │   ├── Metronome.razor     # Haupt-UI (einzige Seite)
+│   │   └── Metronome.razor.css # Styling + Landscape Media Query
+│   └── Layout/
+│       ├── MainLayout.razor    # Minimal (nur @Body)
+│       └── MainLayout.razor.css
+├── Services/
+│   ├── IAudioService.cs        # Interface (PlayAccent/PlayNormal/SetSoundSet)
+│   ├── SoundPoolAudioService.cs # Android SoundPool
+│   ├── MetronomeService.cs     # Timer-Logik, Persistence, Sound-Set-Management
+│   └── AudioGenerator.cs       # WAV-Generierung (Beep, Kick, Hi-Hat)
+├── Models/
+│   ├── MetronomeSettings.cs    # BPM, TimeSignature, Constraints
+│   └── SoundSets.cs            # SoundSetType Enum, Definitionen
+└── Platforms/Android/
+    └── MainActivity.cs         # Standard MAUI Activity
+```
+
+## Bekannte Einschränkungen
+- Lautstärke wird über Hardware-Buttons geregelt (kein In-App-Slider)
+- Drum-Sounds sind synthetisch generiert (keine echten Samples)
+- Kein Unterteilungs-Modus (8tel, 16tel)
+- Keine Preset-Speicherung für mehrere Tempi

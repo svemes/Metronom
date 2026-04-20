@@ -1,0 +1,37 @@
+﻿namespace MetronomApp.Services;
+
+/// <summary>
+/// Simple audio service using generated beep sounds.
+/// Can be replaced with alternative implementations (Plugin.Maui.Audio, SoundPool, etc.)
+/// </summary>
+public class AudioService : IAudioService
+{
+    private const int AccentFrequency = 1200; // Hz
+    private const int NormalFrequency = 800;  // Hz
+    private const int Duration = 50;          // ms
+    
+    public Task InitializeAsync()
+    {
+        // No initialization needed for simple beeps
+        return Task.CompletedTask;
+    }
+
+    public async Task PlayAccentAsync()
+    {
+        // TODO: Implement actual audio playback
+        // For now, placeholder. Will need platform-specific implementation
+        await Task.CompletedTask;
+    }
+
+    public async Task PlayNormalAsync()
+    {
+        // TODO: Implement actual audio playback
+        // For now, placeholder. Will need platform-specific implementation
+        await Task.CompletedTask;
+    }
+
+    public void Dispose()
+    {
+        // Cleanup if needed
+    }
+}

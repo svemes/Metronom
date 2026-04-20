@@ -1,0 +1,68 @@
+﻿using MetronomApp.Models;
+
+namespace MetronomApp.Services;
+
+public class MetronomeService : IDisposable
+{
+    private readonly IAudioService _audioService;
+    private System.Threading.Timer? _timer;
+    private int _currentBeat;
+    private bool _isRunning;
+
+    public MetronomeSettings Settings { get; } = new();
+    public bool IsRunning => _isRunning;
+    public event EventHandler<int>? BeatChanged;
+
+    public MetronomeService(IAudioService audioService)
+    {
+        _audioService = audioService;
+    }
+
+    public async Task StartAsync()
+    {
+        if (_isRunning) return;
+        
+        _isRunning = true;
+        _currentBeat = 0;
+        
+        await _audioService.InitializeAsync();
+        
+        _timer = new System.Threading.Timer(
+            async _ => await OnBeatAsync(),
+            null,
+            TimeSpan.Zero,
+            TimeSpan.FromMilliseconds(Settings.IntervalMs));
+    }
+
+    public void Stop()
+    {
+        _isRunning = false;
+        _timer?.Dispose();
+        _timer = null;
+        _currentBeat = 0;
+    }
+
+    private async Task OnBeatAsync()
+    {
+        if (!_isRunning) return;
+
+        _currentBeat = (_currentBeat % Settings.BeatsPerBar) + 1;
+        
+        BeatChanged?.Invoke(this, _currentBeat);
+
+        if (_currentBeat == 1)
+        {
+            await _audioService.PlayAccentAsync();
+        }
+        else
+        {
+            await _audioService.PlayNormalAsync();
+        }
+    }
+
+    public void Dispose()
+    {
+        Stop();
+        _audioService.Dispose();
+    }
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>MetronomApp</name>
+    </assembly>
+    <members>
+        <member name="T:MetronomApp.Services.AudioGenerator">
+            <summary>
+            Generates WAV audio data for metronome sounds
+            </summary>
+        </member>
+        <member name="M:MetronomApp.Services.AudioGenerator.GenerateKick(System.Int32,System.Double)">
+            <summary>
+            Kick drum: low sine sweep (100->40 Hz) + click transient
+            </summary>
+        </member>
+        <member name="M:MetronomApp.Services.AudioGenerator.GenerateHiHat(System.Int32,System.Double)">
+            <summary>
+            Hi-Hat: filtered white noise with very fast decay
+            </summary>
+        </member>
+        <member name="M:MetronomApp.Services.IAudioService.PlayAccentAsync">
+            <summary>
+            Play accent sound (first beat of bar)
+            </summary>
+        </member>
+        <member name="M:MetronomApp.Services.IAudioService.PlayNormalAsync">
+            <summary>
+            Play normal beat sound
+            </summary>
+        </member>
+        <member name="M:MetronomApp.Services.IAudioService.InitializeAsync(MetronomApp.Models.SoundSetType)">
+            <summary>
+            Initialize audio resources for the given sound set
+            </summary>
+        </member>
+        <member name="M:MetronomApp.Services.IAudioService.SetSoundSetAsync(MetronomApp.Models.SoundSetType)">
+            <summary>
+            Switch to a different sound set (re-initializes audio resources)
+            </summary>
+        </member>
+        <member name="M:MetronomApp.Services.IAudioService.Dispose">
+            <summary>
+            Clean up audio resources
+            </summary>
+        </member>
+        <member name="T:MetronomApp.Services.SoundPoolAudioService">
+            <summary>
+            High-performance audio service using Android SoundPool.
+            Optimized for fast, repeated sound playback without distortion.
+            </summary>
+        </member>
+        <member name="T:MetronomApp.Resource">
+            <summary>
+            Android Resource Designer class.
+            Exposes the Android Resource designer assembly into the project Namespace.
+            </summary>
+        </member>
+    </members>
+</doc>

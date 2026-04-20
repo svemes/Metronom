@@ -1,0 +1,77 @@
+﻿# Metronom App - Requirements
+
+## Projekt-Übersicht
+Eine Android-App für ein Metronom, entwickelt mit C# und Blazor (. NET MAUI Blazor Hybrid).
+
+## Technischer Stack
+- **Framework**: .NET MAUI Blazor Hybrid
+- **Sprache**: C#
+- **UI**: Blazor (Razor Components)
+- **Zielplattform**: Android
+
+## Funktionale Anforderungen
+
+### Core Features (MVP)
+1. **Tempo-Einstellung**
+   - BPM (Beats per Minute) Einstellung: 40-240 BPM
+   - **ALLE drei Eingabemethoden müssen implementiert werden:**
+     - Slider/Wheel für schnelle Anpassung
+     - Zahlenfeld für direkte Eingabe
+     - Tap-Tempo Funktion
+
+2. **Metronom-Steuerung**
+   - Start/Stop Button
+   - Klarer visueller Beat-Indikator
+   - Audio-Click für jeden Beat
+
+3. **Taktart & Audio**
+   - Standardmäßig 4/4 Takt
+   - **WICHTIG**: Erster Beat eines Takts hat anderen Ton als restliche Beats
+   - Zwei unterschiedliche Sounds: Akzent (Beat 1) und Normal (Beat 2-4)
+
+### Erweiterte Features (Optional)
+- Verschiedene Taktarten (3/4, 6/8, etc.)
+- Drum Samples statt Beeps (z.B. Hi-Hat für normal, Kick/Snare für Akzent)
+- Unterteilungen (8tel, 16tel)
+- Preset-Speicherung für verschiedene Tempi
+- Verschiedene Sound-Sets zur Auswahl
+
+## Nicht-funktionale Anforderungen
+- **Performance**: Präzises Timing ohne Drift
+- **UI/UX**: Einfache, intuitive Bedienung
+- **Responsiveness**: Sofortige Reaktion auf Benutzer-Eingaben
+- **Battery**: Effiziente Nutzung (wichtig bei längerer Verwendung)
+
+## Technische Überlegungen
+- Audio-Samples (mindestens 2: Akzent-Sound und Normal-Sound)
+- Optional: Drum Samples (Hi-Hat, Kick, Snare) zusätzlich zu Beeps
+- Timer-Implementierung für präzises Timing
+- Background-Service für kontinuierliche Wiedergabe
+- Permissions: Audio-Wiedergabe
+
+## Projektstruktur (Vorschlag)
+```
+MetronomApp/
+├── MetronomApp.csproj
+├── MauiProgram.cs
+├── wwwroot/
+│   ├── index.html
+│   ├── css/
+│   └── sounds/
+├── Components/
+│   ├── Pages/
+│   │   └── Metronome.razor
+│   └── Layout/
+├── Services/
+│   ├── MetronomeService.cs
+│   └── AudioService.cs
+└── Models/
+    └── MetronomeSettings.cs
+```
+
+## Nächste Schritte
+1. .NET MAUI Blazor Projekt erstellen
+2. Grundlegende UI-Komponenten implementieren
+3. MetronomeService für Timer-Logik
+4. AudioService für Sound-Wiedergabe
+5. Integration und Testing

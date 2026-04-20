@@ -1,0 +1,98 @@
+﻿# Metronom App
+
+Eine Android Metronom-App entwickelt mit .NET MAUI Blazor Hybrid für Android 16 (Pixel 9a).
+
+## Features
+
+### Tempo-Steuerung
+- **BPM-Bereich**: 40–180 BPM
+- **Slider** für schnelle Anpassung
+- **Zahlenfeld** für direkte Eingabe
+- **Tap-Tempo** (Durchschnitt der Intervalle, 2s Timeout)
+- **±5 BPM Buttons** für feines Nachjustieren
+- Tempo änderbar während Wiedergabe
+
+### Taktarten
+- 7 wählbare Taktarten: 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 12/8
+- Erster Beat mit Akzent-Sound hervorgehoben
+
+### Sound-Sets
+- **Beeps**: 1200 Hz (Akzent) / 800 Hz (Normal)
+- **Drums**: Kick (Sinus-Sweep + Transient) / Hi-Hat (gefiltertes Noise)
+- Alle Sounds programmatisch als WAV generiert
+
+### UI & Theming
+- Schlanke Single-Page UI ohne Navigation
+- **Portrait**: Vertikales Layout
+- **Landscape**: Zwei-Spalten-Layout
+- **Dark/Light Mode** automatisch via System-Einstellung
+- Einstellungen (BPM, Taktart, Sound-Set) werden persistent gespeichert
+
+## Tech Stack
+
+- **.NET 10 MAUI Blazor Hybrid**
+- **C#**
+- **Android SoundPool** – primäre Audio-Engine (niedrige Latenz, vorgeladene Sounds)
+- **Plugin.Maui.Audio** v3.0.1 – Fallback (nicht aktiv genutzt)
+- **Android 16 (API 36)** – Zielplattform
+
+## Architektur
+
+### Services
+- `IAudioService` – Interface für austauschbare Audio-Implementierungen
+- `SoundPoolAudioService` – Primär: Android SoundPool mit vorgeladenen WAV-Dateien
+- `AudioService` – Fallback: Plugin.Maui.Audio
+- `MetronomeService` – Timer-Logik, Persistence, Thread-Sicherheit
+- `AudioGenerator` – Programmatische WAV-Generierung (Beep, Kick, Hi-Hat)
+
+### Models
+- `MetronomeSettings` – BPM, TimeSignature, Constraints
+- `SoundSets` – Sound-Set-Typen und Definitionen
+
+### Components
+- `Metronome.razor` – Haupt-UI (einzige Seite)
+
+## Build & Installation
+
+### Voraussetzungen
+- .NET 10 SDK
+- Android SDK mit API Level 36
+- Visual Studio 2022+ oder CLI
+
+### Build
+```bash
+dotnet build -f net10.0-android
+```
+
+### Deploy auf Emulator/Gerät
+```bash
+dotnet build -t:Run -f net10.0-android
+```
+
+### APK erstellen
+```bash
+dotnet publish -f net10.0-android -c Release
+```
+Die signierte APK liegt unter `bin/Release/net10.0-android/publish/com.companyname.metronomapp-Signed.apk`.
+
+Installation via:
+```bash
+adb install bin/Release/net10.0-android/publish/com.companyname.metronomapp-Signed.apk
+```
+
+## Audio-Framework austauschen
+
+Dank `IAudioService` Interface kann die Audio-Implementierung ausgetauscht werden:
+
+1. Neue Klasse erstellen die `IAudioService` implementiert
+2. In `MauiProgram.cs` registrieren:
+   ```csharp
+   builder.Services.AddSingleton<IAudioService, NeueAudioImplementierung>();
+   ```
+
+## Bekannte Einschränkungen
+
+- Lautstärke über Hardware-Buttons (kein In-App-Slider)
+- Drum-Sounds sind synthetisch generiert (keine echten Samples)
+- Keine Unterteilungen (8tel, 16tel)
+- Keine Preset-Speicherung für mehrere Tempi

@@ -1,0 +1,74 @@
+﻿using Plugin.Maui.Audio;
+
+namespace MetronomApp.Services;
+
+/// <summary>
+/// Audio service implementation using Plugin.Maui.Audio
+/// Can be replaced with alternative implementations (SoundPool, etc.) via IAudioService
+/// </summary>
+public class AudioService : IAudioService
+{
+    private readonly IAudioManager _audioManager;
+    private const int AccentFrequency = 1200; // Hz - Higher pitch for accent
+    private const int NormalFrequency = 800;  // Hz - Lower pitch for normal beat
+    private const int Duration = 50;          // ms - Short click
+
+    private Stream? _accentStream;
+    private Stream? _normalStream;
+    private IAudioPlayer? _currentPlayer;
+
+    public AudioService(IAudioManager audioManager)
+    {
+        _audioManager = audioManager;
+    }
+
+    public Task InitializeAsync()
+    {
+        // Generate beep sounds
+        var accentBeep = AudioGenerator.GenerateBeep(AccentFrequency, Duration, 0.4);
+        var normalBeep = AudioGenerator.GenerateBeep(NormalFrequency, Duration, 0.3);
+
+        _accentStream = new MemoryStream(accentBeep);
+        _normalStream = new MemoryStream(normalBeep);
+
+        return Task.CompletedTask;
+    }
+
+    public async Task PlayAccentAsync()
+    {
+        if (_accentStream == null) return;
+
+        // Stop any currently playing sound to prevent overlap
+        _currentPlayer?.Stop();
+        _currentPlayer?.Dispose();
+
+        _accentStream.Position = 0;
+        _currentPlayer = _audioManager.CreatePlayer(_accentStream);
+        _currentPlayer.Play();
+
+        await Task.CompletedTask;
+    }
+
+    public async Task PlayNormalAsync()
+    {
+        if (_normalStream == null) return;
+
+        // Stop any currently playing sound to prevent overlap
+        _currentPlayer?.Stop();
+        _currentPlayer?.Dispose();
+
+        _normalStream.Position = 0;
+        _currentPlayer = _audioManager.CreatePlayer(_normalStream);
+        _currentPlayer.Play();
+
+        await Task.CompletedTask;
+    }
+
+    public void Dispose()
+    {
+        _currentPlayer?.Dispose();
+        _accentStream?.Dispose();
+        _normalStream?.Dispose();
+    }
+}
+

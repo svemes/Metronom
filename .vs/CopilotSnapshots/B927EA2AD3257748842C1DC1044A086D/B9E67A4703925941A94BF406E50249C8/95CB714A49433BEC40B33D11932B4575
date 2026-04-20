@@ -1,0 +1,179 @@
+﻿@page "/"
+@page "/metronome"
+@using MetronomApp.Services
+@using MetronomApp.Models
+@inject MetronomeService MetronomeService
+@implements IDisposable
+
+<PageTitle>Metronom</PageTitle>
+
+<div class="metronome-container">
+    <h1>Metronom</h1>
+
+    <!-- BPM Display -->
+    <div class="bpm-display">
+        <h2>@MetronomeService.Settings.Bpm BPM</h2>
+    </div>
+
+    <!-- Visual Beat Indicator -->
+    <div class="beat-indicator @(_isAccentBeat ? "accent" : "")">
+        @if (MetronomeService.IsRunning)
+        {
+            <span class="beat-number">@_currentBeat</span>
+        }
+    </div>
+
+    <!-- Tempo Controls -->
+    <div class="tempo-controls">
+        <label>BPM: @MetronomeService.Settings.Bpm</label>
+
+        <!-- BPM Input with Plus/Minus Buttons -->
+        <div class="bpm-input-group">
+            <button class="btn btn-secondary btn-bpm" @onclick="DecreaseBpm">−</button>
+            <input type="number" 
+                   min="@MetronomeSettings.MinBpm" 
+                   max="@MetronomeSettings.MaxBpm" 
+                   @bind="Bpm"
+                   class="bpm-input" />
+            <button class="btn btn-secondary btn-bpm" @onclick="IncreaseBpm">+</button>
+        </div>
+
+        <!-- Slider -->
+        <input type="range" 
+               min="@MetronomeSettings.MinBpm" 
+               max="@MetronomeSettings.MaxBpm" 
+               @bind="Bpm" 
+               @bind:event="oninput"
+               class="bpm-slider" />
+    </div>
+
+    <!-- Tap Tempo -->
+    <div class="tap-tempo">
+        <button class="btn btn-secondary" 
+                @onclick="OnTapTempo"
+                disabled="@MetronomeService.IsRunning">
+            Tap Tempo
+        </button>
+    </div>
+
+    <!-- Time Signature -->
+    <div class="time-signature">
+        <label>Taktart: @MetronomeService.Settings.BeatsPerBar/@MetronomeService.Settings.BeatNote</label>
+    </div>
+
+    <!-- Start/Stop Button -->
+    <div class="control-buttons">
+        @if (!MetronomeService.IsRunning)
+        {
+            <button class="btn btn-primary btn-lg" @onclick="StartMetronome">
+                Start
+            </button>
+        }
+        else
+        {
+            <button class="btn btn-danger btn-lg" @onclick="StopMetronome">
+                Stop
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    private int _currentBeat = 0;
+    private bool _isAccentBeat = false;
+    
+    private int _tapCount = 0;
+    private DateTime _lastTap = DateTime.MinValue;
+    private List<double> _tapIntervals = new();
+    private const int TapTimeout = 2000; // ms
+
+    private int Bpm
+    {
+        get => MetronomeService.Settings.Bpm;
+        set
+        {
+            if (value >= MetronomeSettings.MinBpm && value <= MetronomeSettings.MaxBpm)
+            {
+                MetronomeService.Settings.Bpm = value;
+                UpdateTimerIfRunning();
+            }
+        }
+    }
+
+    private void IncreaseBpm()
+    {
+        Bpm = Math.Min(MetronomeService.Settings.Bpm + 5, MetronomeSettings.MaxBpm);
+    }
+
+    private void DecreaseBpm()
+    {
+        Bpm = Math.Max(MetronomeService.Settings.Bpm - 5, MetronomeSettings.MinBpm);
+    }
+
+    private void UpdateTimerIfRunning()
+    {
+        if (MetronomeService.IsRunning)
+        {
+            // Update tempo without stopping (thread-safe)
+            MetronomeService.UpdateTempo();
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        MetronomeService.BeatChanged += OnBeatChanged;
+    }
+
+    private void OnBeatChanged(object? sender, int beat)
+    {
+        _currentBeat = beat;
+        _isAccentBeat = beat == 1;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task StartMetronome()
+    {
+        await MetronomeService.StartAsync();
+    }
+
+    private void StopMetronome()
+    {
+        MetronomeService.Stop();
+        _currentBeat = 0;
+    }
+
+    private void OnTapTempo()
+    {
+        var now = DateTime.Now;
+        
+        // Reset if too much time passed
+        if ((now - _lastTap).TotalMilliseconds > TapTimeout)
+        {
+            _tapCount = 0;
+            _tapIntervals.Clear();
+        }
+
+        if (_tapCount > 0)
+        {
+            var interval = (now - _lastTap).TotalMilliseconds;
+            _tapIntervals.Add(interval);
+            
+            // Calculate BPM from average of last taps
+            var avgInterval = _tapIntervals.Average();
+            var bpm = (int)Math.Round(60000.0 / avgInterval);
+            
+            if (bpm >= MetronomeSettings.MinBpm && bpm <= MetronomeSettings.MaxBpm)
+            {
+                Bpm = bpm;
+            }
+        }
+
+        _tapCount++;
+        _lastTap = now;
+    }
+
+    public void Dispose()
+    {
+        MetronomeService.BeatChanged -= OnBeatChanged;
+    }
+}

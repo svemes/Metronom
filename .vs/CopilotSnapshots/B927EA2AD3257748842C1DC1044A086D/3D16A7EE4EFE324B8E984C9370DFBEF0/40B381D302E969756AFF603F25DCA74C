@@ -1,0 +1,9 @@
+﻿@page "/home"
+
+<h1>Metronom App</h1>
+
+<p>Willkommen zur Metronom App!</p>
+
+<p>
+    <a href="/metronome">Zum Metronom →</a>
+</p>

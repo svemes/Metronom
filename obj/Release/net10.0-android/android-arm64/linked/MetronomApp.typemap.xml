@@ -1,0 +1,8 @@
+<api type="release" assembly-name="MetronomApp" mvid="462a3591098941f0b808b66f95442b3e">
+  <module assembly-name="MetronomApp" mvid="462a3591098941f0b808b66f95442b3e" mvid-bytes="kTUqRokJ8EG4CLZvlUQrPg==">
+    <types-scratch>
+      <entry key="crc64fbe6723240fb09d6/MainActivity" java-name="crc64fbe6723240fb09d6/MainActivity" managed-type-name="MetronomApp.MainActivity" token="33554441" />
+      <entry key="crc64fbe6723240fb09d6/MainApplication" java-name="crc64fbe6723240fb09d6/MainApplication" managed-type-name="MetronomApp.MainApplication" token="33554442" />
+    </types-scratch>
+  </module>
+</api>
